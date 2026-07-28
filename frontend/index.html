@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthetic Data Generator</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>DataGen</h1>
+          <p>Synthetic Data Engine</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="generation">
+          <span class="nav-icon">📊</span>
+          Data Generation
+        </button>
+        <button class="nav-item" data-tab="talk">
+          <span class="nav-icon">💬</span>
+          Talk to your data
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <small>Phase 1 · v0.2</small>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- Data Generation Tab -->
+      <section id="tab-generation" class="tab-panel active">
+        <header class="page-header">
+          <h2>Data Generation</h2>
+          <p>Upload a DDL schema, configure parameters, and generate synthetic data.</p>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Upload DDL Schema</h3>
+            <div class="upload-zone" id="upload-zone">
+              <input type="file" id="ddl-file" accept=".sql,.ddl,.txt" hidden />
+              <div class="upload-content">
+                <span class="upload-icon">📁</span>
+                <p>Drag & drop your DDL file here</p>
+                <p class="muted">Supports .sql, .ddl, .txt</p>
+                <button type="button" class="btn btn-secondary" id="browse-btn">Browse files</button>
+              </div>
+            </div>
+            <div id="file-info" class="file-info hidden"></div>
+
+            <div class="sample-schemas">
+              <label>Or load a sample schema:</label>
+              <select id="sample-select">
+                <option value="">— Select sample —</option>
+              </select>
+            </div>
+
+            <details class="ddl-preview-details">
+              <summary>View DDL content</summary>
+              <textarea id="ddl-content" rows="8" placeholder="DDL will appear here after upload..."></textarea>
+            </details>
+          </div>
+
+          <div class="card">
+            <h3>2. Generation Settings</h3>
+            <div class="form-group">
+              <label for="dataset-name">Dataset name</label>
+              <input type="text" id="dataset-name" placeholder="My Dataset" />
+            </div>
+            <div class="form-group">
+              <label for="instructions">Instructions (prompt)</label>
+              <textarea id="instructions" rows="4" placeholder="e.g. Generate realistic restaurant data with mostly active customers and Italian cuisine focus"></textarea>
+            </div>
+            <div class="params-grid">
+              <div class="form-group">
+                <label for="rows-per-table">Rows per table</label>
+                <input type="number" id="rows-per-table" value="1000" min="1" max="100000" />
+              </div>
+              <div class="form-group">
+                <label for="temperature">Temperature</label>
+                <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7" />
+                <span id="temperature-value" class="range-value">0.7</span>
+              </div>
+              <div class="form-group">
+                <label for="null-probability">Null probability</label>
+                <input type="range" id="null-probability" min="0" max="0.3" step="0.01" value="0.05" />
+                <span id="null-value" class="range-value">0.05</span>
+              </div>
+              <div class="form-group">
+                <label for="seed">Seed (optional)</label>
+                <input type="number" id="seed" placeholder="Random" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="generate-btn">
+              Generate Data
+            </button>
+            <div id="generate-status" class="status-msg hidden"></div>
+          </div>
+        </div>
+
+        <div id="results-section" class="hidden">
+          <header class="results-header">
+            <div>
+              <h3>Generated Data Preview</h3>
+              <p id="results-meta" class="muted"></p>
+            </div>
+            <div class="results-actions">
+              <button type="button" class="btn btn-secondary" id="export-zip-btn">Download ZIP</button>
+            </div>
+          </header>
+
+          <div class="table-tabs" id="table-tabs"></div>
+          <div id="table-preview" class="table-preview"></div>
+
+          <div class="card modify-card">
+            <h3>Modify Table Data</h3>
+            <p class="muted">Enter a prompt to update the selected table (e.g. "Set all order_status to Delivered")</p>
+            <div class="modify-row">
+              <input type="text" id="modify-prompt" placeholder="Describe the change you want..." />
+              <button type="button" class="btn btn-primary" id="modify-btn">Submit</button>
+            </div>
+            <div id="modify-status" class="status-msg hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Talk to your data Tab -->
+      <section id="tab-talk" class="tab-panel">
+        <header class="page-header">
+          <h2>Talk to your data</h2>
+          <p>Ask questions about your generated datasets.</p>
+        </header>
+
+        <div class="grid-2 talk-grid">
+          <div class="card">
+            <h3>Your Datasets</h3>
+            <div id="dataset-list" class="dataset-list">
+              <p class="muted">No datasets yet. Generate data first.</p>
+            </div>
+          </div>
+
+          <div class="card chat-card">
+            <div class="chat-header">
+              <h3 id="chat-dataset-name">Select a dataset</h3>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+              <div class="chat-bubble assistant">
+                Select a dataset from the list to start asking questions.
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Ask about your data..." disabled />
+              <button type="button" class="btn btn-primary" id="chat-send" disabled>Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
